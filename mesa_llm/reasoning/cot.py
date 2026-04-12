@@ -143,20 +143,6 @@ class CoTReasoning(Reasoning):
         # Pass plan content to agent for display
         if hasattr(self.agent, "_step_display_data"):
             self.agent._step_display_data["plan_content"] = chaining_message
-        system_prompt = "You are an executor that executes the plan given to you in the prompt through tool calls."
-        llm.system_prompt = system_prompt
-        rsp = llm.generate(
-            prompt=chaining_message,
-            tool_schema=self.agent.tool_manager.get_all_tools_schema(selected_tools),
-            tool_choice="required"
-            if self.agent.tool_manager.get_all_tools_schema(selected_tools)
-            else "none",
-        )
-        response_message = rsp.choices[0].message
-        cot_plan = Plan(step=step, llm_plan=response_message, ttl=ttl)
-
-        self.agent.memory.add_to_memory(
-            type="Plan-Execution", content={"content": str(cot_plan)}
         cot_plan = self.execute_tool_call(
             chaining_message,
             selected_tools=selected_tools,
@@ -223,20 +209,6 @@ class CoTReasoning(Reasoning):
         # Pass plan content to agent for display
         if hasattr(self.agent, "_step_display_data"):
             self.agent._step_display_data["plan_content"] = chaining_message
-        system_prompt = "You are an executor that executes the plan given to you in the prompt through tool calls."
-        llm.system_prompt = system_prompt
-        rsp = await llm.agenerate(
-            prompt=chaining_message,
-            tool_schema=self.agent.tool_manager.get_all_tools_schema(selected_tools),
-            tool_choice="required"
-            if self.agent.tool_manager.get_all_tools_schema(selected_tools)
-            else "none",
-        )
-        response_message = rsp.choices[0].message
-        cot_plan = Plan(step=step, llm_plan=response_message, ttl=ttl)
-
-        await self.agent.memory.aadd_to_memory(
-            type="Plan-Execution", content={"content": str(cot_plan)}
         cot_plan = await self.aexecute_tool_call(
             chaining_message,
             selected_tools=selected_tools,
